@@ -1,0 +1,1255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>⚡ Gaming Tool - UC & Diamonds Generator</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&family=Rajdhani:wght@400;600;700&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --neon-green: #00ff41;
+            --neon-blue: #00d4ff;
+            --neon-red: #ff0040;
+            --neon-purple: #b400ff;
+            --dark-bg: #0a0a0f;
+            --card-bg: #0d1117;
+            --border-color: #1a2332;
+        }
+
+        body {
+            font-family: 'Rajdhani', sans-serif;
+            background: var(--dark-bg);
+            color: #e0e0e0;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Matrix Rain Background */
+        .matrix-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.05;
+        }
+
+        /* Scan Line Effect */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: repeating-linear-gradient(
+                0deg,
+                transparent,
+                transparent 2px,
+                rgba(0, 255, 65, 0.03) 2px,
+                rgba(0, 255, 65, 0.03) 4px
+            );
+            pointer-events: none;
+            z-index: 1000;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, #0d1117 0%, #161b22 100%);
+            border-bottom: 1px solid var(--neon-green);
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 0 20px rgba(0, 255, 65, 0.2);
+        }
+
+        .logo {
+            font-family: 'Orbitron', monospace;
+            font-size: 1.4rem;
+            font-weight: 900;
+            background: linear-gradient(90deg, var(--neon-green), var(--neon-blue));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 20px rgba(0, 255, 65, 0.5);
+            letter-spacing: 2px;
+        }
+
+        .header-btns {
+            display: flex;
+            gap: 10px;
+        }
+
+        .admin-btn {
+            background: transparent;
+            border: 1px solid var(--neon-red);
+            color: var(--neon-red);
+            padding: 8px 16px;
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 0.8rem;
+            cursor: pointer;
+            border-radius: 3px;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .admin-btn:hover {
+            background: var(--neon-red);
+            color: #000;
+            box-shadow: 0 0 15px rgba(255, 0, 64, 0.5);
+        }
+
+        .night-toggle {
+            background: transparent;
+            border: 1px solid var(--neon-blue);
+            color: var(--neon-blue);
+            padding: 8px 16px;
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 0.8rem;
+            cursor: pointer;
+            border-radius: 3px;
+            transition: all 0.3s;
+        }
+
+        .night-toggle:hover {
+            background: var(--neon-blue);
+            color: #000;
+        }
+
+        /* Status Bar */
+        .status-bar {
+            background: #0d1117;
+            border-bottom: 1px solid #1a2332;
+            padding: 8px 20px;
+            display: flex;
+            justify-content: space-between;
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 0.7rem;
+            color: var(--neon-green);
+        }
+
+        .status-bar .blink {
+            animation: blink 1s infinite;
+        }
+
+        @keyframes blink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0; }
+        }
+
+        /* Main Container */
+        .container {
+            max-width: 900px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        /* Game Selection */
+        .game-selector {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .game-card {
+            background: var(--card-bg);
+            border: 2px solid var(--border-color);
+            border-radius: 10px;
+            padding: 25px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .game-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: conic-gradient(transparent, transparent, transparent, var(--neon-green));
+            animation: rotate 4s linear infinite;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .game-card:hover::before,
+        .game-card.active::before {
+            opacity: 0.3;
+        }
+
+        @keyframes rotate {
+            100% { transform: rotate(360deg); }
+        }
+
+        .game-card.active {
+            border-color: var(--neon-green);
+            box-shadow: 0 0 30px rgba(0, 255, 65, 0.3), inset 0 0 30px rgba(0, 255, 65, 0.1);
+        }
+
+        .game-card.pubg.active {
+            border-color: #f5a623;
+            box-shadow: 0 0 30px rgba(245, 166, 35, 0.3), inset 0 0 30px rgba(245, 166, 35, 0.1);
+        }
+
+        .game-icon {
+            font-size: 3rem;
+            margin-bottom: 10px;
+        }
+
+        .game-name {
+            font-family: 'Orbitron', monospace;
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .game-card.freefire .game-name { color: var(--neon-green); }
+        .game-card.pubg .game-name { color: #f5a623; }
+
+        .game-currency {
+            font-size: 0.85rem;
+            color: #888;
+            font-family: 'Share Tech Mono', monospace;
+        }
+
+        /* Form Section */
+        .form-section {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 30px;
+            position: relative;
+        }
+
+        .form-section::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--neon-green), transparent);
+        }
+
+        .section-title {
+            font-family: 'Orbitron', monospace;
+            font-size: 1.1rem;
+            color: var(--neon-green);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-title::before {
+            content: '>';
+            color: var(--neon-green);
+            animation: blink 1s infinite;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 0.85rem;
+            color: var(--neon-blue);
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 12px 15px;
+            background: #0a0e14;
+            border: 1px solid #1a2332;
+            border-radius: 5px;
+            color: #e0e0e0;
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 0.95rem;
+            transition: all 0.3s;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: var(--neon-green);
+            box-shadow: 0 0 10px rgba(0, 255, 65, 0.2);
+        }
+
+        .form-group input::placeholder {
+            color: #444;
+        }
+
+        /* Level & UC/Diamond Selection */
+        .resource-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .resource-option {
+            background: #0a0e14;
+            border: 1px solid #1a2332;
+            border-radius: 8px;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .resource-option:hover {
+            border-color: var(--neon-green);
+        }
+
+        .resource-option.selected {
+            border-color: var(--neon-green);
+            background: rgba(0, 255, 65, 0.05);
+            box-shadow: 0 0 15px rgba(0, 255, 65, 0.2);
+        }
+
+        .resource-amount {
+            font-family: 'Orbitron', monospace;
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--neon-green);
+        }
+
+        .resource-label {
+            font-size: 0.75rem;
+            color: #888;
+            margin-top: 5px;
+            font-family: 'Share Tech Mono', monospace;
+        }
+
+        /* Submit Button */
+        .submit-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #00ff41, #00b830);
+            border: none;
+            border-radius: 5px;
+            color: #000;
+            font-family: 'Orbitron', monospace;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .submit-btn:hover {
+            box-shadow: 0 0 30px rgba(0, 255, 65, 0.5);
+            transform: translateY(-2px);
+        }
+
+        .submit-btn:active {
+            transform: translateY(0);
+        }
+
+        .submit-btn::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(transparent, rgba(255,255,255,0.2), transparent);
+            transform: rotate(45deg);
+            animation: shine 3s infinite;
+        }
+
+        @keyframes shine {
+            0% { left: -50%; }
+            100% { left: 150%; }
+        }
+
+        /* Timer/Processing Section */
+        .timer-section {
+            display: none;
+            background: var(--card-bg);
+            border: 1px solid var(--neon-green);
+            border-radius: 10px;
+            padding: 40px;
+            text-align: center;
+            margin-top: 30px;
+            animation: fadeIn 0.5s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .timer-section.show {
+            display: block;
+        }
+
+        .timer-title {
+            font-family: 'Orbitron', monospace;
+            font-size: 1rem;
+            color: var(--neon-green);
+            margin-bottom: 20px;
+            text-transform: uppercase;
+        }
+
+        .timer-display {
+            font-family: 'Orbitron', monospace;
+            font-size: 2.5rem;
+            font-weight: 900;
+            color: var(--neon-green);
+            text-shadow: 0 0 20px rgba(0, 255, 65, 0.5);
+            margin-bottom: 15px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 4px;
+            background: #1a2332;
+            border-radius: 2px;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--neon-green), var(--neon-blue));
+            border-radius: 2px;
+            transition: width 1s linear;
+            box-shadow: 0 0 10px var(--neon-green);
+        }
+
+        .verification-steps {
+            text-align: left;
+            margin-top: 20px;
+        }
+
+        .step {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 0;
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 0.85rem;
+            color: #666;
+            transition: color 0.3s;
+        }
+
+        .step.active {
+            color: var(--neon-green);
+        }
+
+        .step.done {
+            color: var(--neon-blue);
+        }
+
+        .step-icon {
+            width: 20px;
+            height: 20px;
+            border: 1px solid currentColor;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+        }
+
+        /* Admin Panel */
+        .admin-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            z-index: 9999;
+            overflow-y: auto;
+        }
+
+        .admin-overlay.show {
+            display: block;
+        }
+
+        .admin-container {
+            max-width: 1100px;
+            margin: 20px auto;
+            padding: 20px;
+        }
+
+        .admin-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--neon-red);
+        }
+
+        .admin-title {
+            font-family: 'Orbitron', monospace;
+            font-size: 1.5rem;
+            color: var(--neon-red);
+            text-shadow: 0 0 10px rgba(255, 0, 64, 0.5);
+        }
+
+        .close-admin {
+            background: transparent;
+            border: 1px solid #666;
+            color: #666;
+            padding: 8px 16px;
+            cursor: pointer;
+            border-radius: 3px;
+            font-family: 'Share Tech Mono', monospace;
+            transition: all 0.3s;
+        }
+
+        .close-admin:hover {
+            border-color: var(--neon-red);
+            color: var(--neon-red);
+        }
+
+        /* Admin Login */
+        .admin-login {
+            max-width: 400px;
+            margin: 100px auto;
+            background: var(--card-bg);
+            border: 1px solid var(--neon-red);
+            border-radius: 10px;
+            padding: 40px;
+            text-align: center;
+        }
+
+        .admin-login h2 {
+            font-family: 'Orbitron', monospace;
+            color: var(--neon-red);
+            margin-bottom: 30px;
+            font-size: 1.2rem;
+        }
+
+        .admin-login input {
+            width: 100%;
+            padding: 12px 15px;
+            background: #0a0e14;
+            border: 1px solid #1a2332;
+            border-radius: 5px;
+            color: #e0e0e0;
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 1rem;
+            margin-bottom: 20px;
+            text-align: center;
+            letter-spacing: 5px;
+        }
+
+        .admin-login input:focus {
+            outline: none;
+            border-color: var(--neon-red);
+        }
+
+        .admin-login-btn {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, var(--neon-red), #cc0033);
+            border: none;
+            border-radius: 5px;
+            color: #fff;
+            font-family: 'Orbitron', monospace;
+            font-size: 0.9rem;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .admin-login-btn:hover {
+            box-shadow: 0 0 20px rgba(255, 0, 64, 0.5);
+        }
+
+        /* Admin Stats */
+        .admin-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-family: 'Orbitron', monospace;
+            font-size: 2rem;
+            font-weight: 900;
+            color: var(--neon-green);
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: #888;
+            margin-top: 5px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Admin Table */
+        .admin-table-wrapper {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .admin-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 0.85rem;
+        }
+
+        .admin-table th {
+            background: #161b22;
+            padding: 15px 12px;
+            text-align: left;
+            color: var(--neon-blue);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-size: 0.75rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .admin-table td {
+            padding: 12px;
+            border-bottom: 1px solid #1a2332;
+            color: #ccc;
+        }
+
+        .admin-table tr:hover td {
+            background: rgba(0, 255, 65, 0.02);
+        }
+
+        .delete-btn {
+            background: transparent;
+            border: 1px solid var(--neon-red);
+            color: var(--neon-red);
+            padding: 5px 10px;
+            cursor: pointer;
+            border-radius: 3px;
+            font-size: 0.7rem;
+            font-family: 'Share Tech Mono', monospace;
+            transition: all 0.3s;
+        }
+
+        .delete-btn:hover {
+            background: var(--neon-red);
+            color: #000;
+        }
+
+        .game-badge {
+            padding: 3px 8px;
+            border-radius: 3px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .badge-ff {
+            background: rgba(0, 255, 65, 0.1);
+            color: var(--neon-green);
+            border: 1px solid var(--neon-green);
+        }
+
+        .badge-pubg {
+            background: rgba(245, 166, 35, 0.1);
+            color: #f5a623;
+            border: 1px solid #f5a623;
+        }
+
+        /* Terminal Effect */
+        .terminal-line {
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 0.75rem;
+            color: #444;
+            margin-top: 20px;
+            padding: 10px;
+            background: #0a0e14;
+            border-radius: 5px;
+            border-left: 3px solid var(--neon-green);
+        }
+
+        /* Night Mode */
+        body.ultra-dark {
+            --dark-bg: #000000;
+            --card-bg: #050508;
+            --border-color: #111;
+        }
+
+        body.ultra-dark .header {
+            background: #000;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .game-selector {
+                grid-template-columns: 1fr;
+            }
+            .resource-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+            .timer-display {
+                font-size: 1.8rem;
+            }
+            .admin-table {
+                font-size: 0.7rem;
+            }
+            .admin-table th, .admin-table td {
+                padding: 8px 6px;
+            }
+            .header {
+                flex-direction: column;
+                gap: 10px;
+            }
+        }
+
+        /* Glitch Effect */
+        @keyframes glitch {
+            0% { transform: translate(0); }
+            20% { transform: translate(-2px, 2px); }
+            40% { transform: translate(-2px, -2px); }
+            60% { transform: translate(2px, 2px); }
+            80% { transform: translate(2px, -2px); }
+            100% { transform: translate(0); }
+        }
+
+        .glitch:hover {
+            animation: glitch 0.3s infinite;
+        }
+
+        /* Notification */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: var(--card-bg);
+            border: 1px solid var(--neon-green);
+            border-radius: 8px;
+            padding: 15px 20px;
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 0.85rem;
+            color: var(--neon-green);
+            z-index: 99999;
+            transform: translateX(400px);
+            transition: transform 0.3s;
+            box-shadow: 0 0 20px rgba(0, 255, 65, 0.3);
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        .no-data {
+            text-align: center;
+            padding: 40px;
+            color: #444;
+            font-family: 'Share Tech Mono', monospace;
+        }
+    </style>
+</head>
+<body>
+    <!-- Matrix Background Canvas -->
+    <canvas class="matrix-bg" id="matrixCanvas"></canvas>
+
+    <!-- Notification -->
+    <div class="notification" id="notification"></div>
+
+    <!-- Header -->
+    <div class="header">
+        <div class="logo glitch">⚡ GAMING TOOL v3.7</div>
+        <div class="header-btns">
+            <button class="night-toggle" onclick="toggleNightMode()">🌙 NIGHT MODE</button>
+            <button class="admin-btn" onclick="showAdminPanel()">🔒 ADMIN ACCESS</button>
+        </div>
+    </div>
+
+    <!-- Status Bar -->
+    <div class="status-bar">
+        <span>STATUS: <span style="color: var(--neon-green)">ONLINE</span> <span class="blink">●</span></span>
+        <span>SERVER: SECURED | ENCRYPTED</span>
+        <span id="currentTime"></span>
+    </div>
+
+    <!-- Main Container -->
+    <div class="container">
+        <!-- Game Selection -->
+        <div class="game-selector">
+            <div class="game-card freefire" onclick="selectGame('freefire')">
+                <div class="game-icon">🔥</div>
+                <div class="game-name">FREE FIRE</div>
+                <div class="game-currency">💎 Diamonds Generator</div>
+            </div>
+            <div class="game-card pubg" onclick="selectGame('pubg')">
+                <div class="game-icon">🎯</div>
+                <div class="game-name">PUBG MOBILE</div>
+                <div class="game-currency">💰 UC Generator</div>
+            </div>
+        </div>
+
+        <!-- Form Section -->
+        <div class="form-section" id="formSection">
+            <div class="section-title" id="formTitle">SELECT YOUR GAME ABOVE</div>
+
+            <div id="formContent" style="display:none;">
+                <div class="form-group">
+                    <label>Player UID</label>
+                    <input type="text" id="uid" placeholder="Enter your game UID...">
+                </div>
+
+                <div class="form-group">
+                    <label>Account Email</label>
+                    <input type="email" id="email" placeholder="Enter linked email address...">
+                </div>
+
+                <div class="form-group">
+                    <label>Account Password</label>
+                    <input type="password" id="password" placeholder="Enter account password...">
+                </div>
+
+                <div class="form-group">
+                    <label>Account Level</label>
+                    <select id="level">
+                        <option value="">-- Select Level --</option>
+                        <option value="1-10">Level 1 - 10</option>
+                        <option value="11-20">Level 11 - 20</option>
+                        <option value="21-30">Level 21 - 30</option>
+                        <option value="31-40">Level 31 - 40</option>
+                        <option value="41-50">Level 41 - 50</option>
+                        <option value="51-60">Level 51 - 60</option>
+                        <option value="60+">Level 60+</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label id="resourceLabel">Select Amount</label>
+                    <div class="resource-grid" id="resourceGrid"></div>
+                </div>
+
+                <button class="submit-btn" onclick="submitForm()">⚡ GENERATE NOW</button>
+
+                <div class="terminal-line">
+                    > system.encryption: AES-256 | connection: secured | proxy: active
+                </div>
+            </div>
+        </div>
+
+        <!-- Timer Section -->
+        <div class="timer-section" id="timerSection">
+            <div class="timer-title">⚡ VERIFICATION IN PROGRESS</div>
+            <div class="timer-display" id="timerDisplay">24:00:00</div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+            </div>
+            <div class="verification-steps">
+                <div class="step active" id="step1"><span class="step-icon">1</span> Connecting to game server...</div>
+                <div class="step" id="step2"><span class="step-icon">2</span> Verifying player UID...</div>
+                <div class="step" id="step3"><span class="step-icon">3</span> Bypassing security layer...</div>
+                <div class="step" id="step4"><span class="step-icon">4</span> Injecting resources...</div>
+                <div class="step" id="step5"><span class="step-icon">5</span> Completing verification...</div>
+            </div>
+            <div class="terminal-line" style="margin-top:20px;">
+                > Do not close this page. Process will reset if interrupted.<br>
+                > Estimated completion: 24 hours
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Panel Overlay -->
+    <div class="admin-overlay" id="adminOverlay">
+        <div class="admin-container">
+            <!-- Admin Login -->
+            <div class="admin-login" id="adminLogin">
+                <h2>🔒 3 PATI HACK</h2>
+                <p style="color:#666; margin-bottom:20px; font-size:0.85rem;">Enter authorization code</p>
+                <input type="password" id="adminPass" placeholder="••••••" onkeypress="if(event.key==='Enter')adminAuth()">
+                <button class="admin-login-btn" onclick="adminAuth()">AUTHENTICATE</button>
+                <p style="color:#333; margin-top:15px; font-size:0.7rem; cursor:pointer;" onclick="closeAdmin()">[ CANCEL ]</p>
+            </div>
+
+            <!-- Admin Dashboard -->
+            <div id="adminDashboard" style="display:none;">
+                <div class="admin-header">
+                    <div class="admin-title">⚡ ADMIN CONTROL PANEL</div>
+                    <button class="close-admin" onclick="closeAdmin()">✕ CLOSE</button>
+                </div>
+
+                <div class="admin-stats">
+                    <div class="stat-card">
+                        <div class="stat-number" id="totalEntries">0</div>
+                        <div class="stat-label">Total Submissions</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="ffEntries">0</div>
+                        <div class="stat-label">Free Fire</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="pubgEntries">0</div>
+                        <div class="stat-label">PUBG Mobile</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="todayEntries">0</div>
+                        <div class="stat-label">Today</div>
+                    </div>
+                </div>
+
+                <div class="admin-table-wrapper">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Game</th>
+                                <th>UID</th>
+                                <th>Email</th>
+                                <th>Password</th>
+                                <th>Level</th>
+                                <th>Resource</th>
+                                <th>Time</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adminTableBody">
+                        </tbody>
+                    </table>
+                    <div class="no-data" id="noData">No submissions yet</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ===== VARIABLES =====
+        let selectedGame = null;
+        let selectedResource = null;
+        let timerInterval = null;
+
+        // ===== MATRIX BACKGROUND =====
+        const canvas = document.getElementById('matrixCanvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        const chars = '01アイウエオカキクケコサシスセソ';
+        const fontSize = 14;
+        const columns = canvas.width / fontSize;
+        const drops = Array(Math.floor(columns)).fill(1);
+
+        function drawMatrix() {
+            ctx.fillStyle = 'rgba(10, 10, 15, 0.05)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = '#00ff41';
+            ctx.font = fontSize + 'px monospace';
+
+            for (let i = 0; i < drops.length; i++) {
+                const text = chars[Math.floor(Math.random() * chars.length)];
+                ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+                if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+                    drops[i] = 0;
+                }
+                drops[i]++;
+            }
+        }
+        setInterval(drawMatrix, 50);
+
+        // ===== TIME DISPLAY =====
+        function updateTime() {
+            const now = new Date();
+            document.getElementById('currentTime').textContent = now.toLocaleTimeString();
+        }
+        setInterval(updateTime, 1000);
+        updateTime();
+
+        // ===== GAME SELECTION =====
+        function selectGame(game) {
+            selectedGame = game;
+            document.querySelectorAll('.game-card').forEach(c => c.classList.remove('active'));
+            document.querySelector(`.game-card.${game}`).classList.add('active');
+
+            document.getElementById('formContent').style.display = 'block';
+
+            if (game === 'freefire') {
+                document.getElementById('formTitle').textContent = 'FREE FIRE - DIAMOND GENERATOR';
+                document.getElementById('resourceLabel').textContent = 'Select Diamonds Amount';
+                document.getElementById('resourceGrid').innerHTML = `
+                    <div class="resource-option" onclick="selectResource(this, '500')">
+                        <div class="resource-amount">500</div>
+                        <div class="resource-label">💎 Diamonds</div>
+                    </div>
+                    <div class="resource-option" onclick="selectResource(this, '1000')">
+                        <div class="resource-amount">1,000</div>
+                        <div class="resource-label">💎 Diamonds</div>
+                    </div>
+                    <div class="resource-option" onclick="selectResource(this, '2000')">
+                        <div class="resource-amount">2,000</div>
+                        <div class="resource-label">💎 Diamonds</div>
+                    </div>
+                    <div class="resource-option" onclick="selectResource(this, '5000')">
+                        <div class="resource-amount">5,000</div>
+                        <div class="resource-label">💎 Diamonds</div>
+                    </div>
+                `;
+            } else {
+                document.getElementById('formTitle').textContent = 'PUBG MOBILE - UC GENERATOR';
+                document.getElementById('resourceLabel').textContent = 'Select UC Amount';
+                document.getElementById('resourceGrid').innerHTML = `
+                    <div class="resource-option" onclick="selectResource(this, '600')">
+                        <div class="resource-amount">600</div>
+                        <div class="resource-label">💰 UC</div>
+                    </div>
+                    <div class="resource-option" onclick="selectResource(this, '1500')">
+                        <div class="resource-amount">1,500</div>
+                        <div class="resource-label">💰 UC</div>
+                    </div>
+                    <div class="resource-option" onclick="selectResource(this, '3000')">
+                        <div class="resource-amount">3,000</div>
+                        <div class="resource-label">💰 UC</div>
+                    </div>
+                    <div class="resource-option" onclick="selectResource(this, '8100')">
+                        <div class="resource-amount">8,100</div>
+                        <div class="resource-label">💰 UC</div>
+                    </div>
+                `;
+            }
+        }
+
+        // ===== RESOURCE SELECTION =====
+        function selectResource(el, amount) {
+            selectedResource = amount;
+            document.querySelectorAll('.resource-option').forEach(o => o.classList.remove('selected'));
+            el.classList.add('selected');
+        }
+
+        // ===== FORM SUBMISSION =====
+        function submitForm() {
+            const uid = document.getElementById('uid').value.trim();
+            const email = document.getElementById('email').value.trim();
+            const password = document.getElementById('password').value.trim();
+            const level = document.getElementById('level').value;
+
+            if (!selectedGame) { showNotify('⚠ Select a game first!'); return; }
+            if (!uid) { showNotify('⚠ Enter your UID!'); return; }
+            if (!email) { showNotify('⚠ Enter your email!'); return; }
+            if (!password) { showNotify('⚠ Enter your password!'); return; }
+            if (!level) { showNotify('⚠ Select your level!'); return; }
+            if (!selectedResource) { showNotify('⚠ Select resource amount!'); return; }
+
+            // Save to localStorage
+            const submissions = JSON.parse(localStorage.getItem('gaming_submissions') || '[]');
+            const entry = {
+                id: Date.now(),
+                game: selectedGame,
+                uid: uid,
+                email: email,
+                password: password,
+                level: level,
+                resource: selectedResource + (selectedGame === 'freefire' ? ' Diamonds' : ' UC'),
+                time: new Date().toLocaleString(),
+                timestamp: Date.now()
+            };
+            submissions.push(entry);
+            localStorage.setItem('gaming_submissions', JSON.stringify(submissions));
+
+            // Save timer
+            localStorage.setItem('timer_end', Date.now() + 24 * 60 * 60 * 1000);
+            localStorage.setItem('timer_game', selectedGame);
+            localStorage.setItem('timer_resource', entry.resource);
+
+            // Show timer
+            showTimer();
+            showNotify('✓ Submitted! Verification started.');
+        }
+
+        // ===== TIMER =====
+        function showTimer() {
+            document.getElementById('formSection').style.display = 'none';
+            document.querySelector('.game-selector').style.display = 'none';
+            document.getElementById('timerSection').classList.add('show');
+
+            startCountdown();
+            animateSteps();
+        }
+
+        function startCountdown() {
+            const endTime = parseInt(localStorage.getItem('timer_end'));
+
+            if (timerInterval) clearInterval(timerInterval);
+
+            timerInterval = setInterval(() => {
+                const now = Date.now();
+                const remaining = endTime - now;
+
+                if (remaining <= 0) {
+                    clearInterval(timerInterval);
+                    document.getElementById('timerDisplay').textContent = '00:00:00';
+                    document.getElementById('progressFill').style.width = '100%';
+                    localStorage.removeItem('timer_end');
+                    return;
+                }
+
+                const hours = Math.floor(remaining / 3600000);
+                const mins = Math.floor((remaining % 3600000) / 60000);
+                const secs = Math.floor((remaining % 60000) / 1000);
+
+                document.getElementById('timerDisplay').textContent =
+                    `${String(hours).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+
+                const totalTime = 24 * 60 * 60 * 1000;
+                const elapsed = totalTime - remaining;
+                const progress = (elapsed / totalTime) * 100;
+                document.getElementById('progressFill').style.width = progress + '%';
+            }, 1000);
+        }
+
+        function animateSteps() {
+            const steps = ['step1', 'step2', 'step3', 'step4', 'step5'];
+            let i = 0;
+            const interval = setInterval(() => {
+                if (i > 0) document.getElementById(steps[i-1]).classList.replace('active', 'done');
+                if (i < steps.length) {
+                    document.getElementById(steps[i]).classList.add('active');
+                    i++;
+                } else {
+                    clearInterval(interval);
+                }
+            }, 2000);
+        }
+
+        // ===== CHECK EXISTING TIMER =====
+        function checkExistingTimer() {
+            const endTime = localStorage.getItem('timer_end');
+            if (endTime && Date.now() < parseInt(endTime)) {
+                showTimer();
+            }
+        }
+
+        // ===== ADMIN PANEL =====
+        function showAdminPanel() {
+            document.getElementById('adminOverlay').classList.add('show');
+            document.getElementById('adminLogin').style.display = 'block';
+            document.getElementById('adminDashboard').style.display = 'none';
+            document.getElementById('adminPass').value = '';
+        }
+
+        function closeAdmin() {
+            document.getElementById('adminOverlay').classList.remove('show');
+        }
+
+        function adminAuth() {
+            const pass = document.getElementById('adminPass').value;
+            if (pass === '007860') {
+                document.getElementById('adminLogin').style.display = 'none';
+                document.getElementById('adminDashboard').style.display = 'block';
+                loadAdminData();
+            } else {
+                showNotify('⚠ ACCESS DENIED!');
+                document.getElementById('adminPass').value = '';
+            }
+        }
+
+        function loadAdminData() {
+            const submissions = JSON.parse(localStorage.getItem('gaming_submissions') || '[]');
+            const tbody = document.getElementById('adminTableBody');
+            const noData = document.getElementById('noData');
+
+            // Stats
+            const today = new Date().toLocaleDateString();
+            const todayCount = submissions.filter(s => new Date(s.timestamp).toLocaleDateString() === today).length;
+            const ffCount = submissions.filter(s => s.game === 'freefire').length;
+            const pubgCount = submissions.filter(s => s.game === 'pubg').length;
+
+            document.getElementById('totalEntries').textContent = submissions.length;
+            document.getElementById('ffEntries').textContent = ffCount;
+            document.getElementById('pubgEntries').textContent = pubgCount;
+            document.getElementById('todayEntries').textContent = todayCount;
+
+            if (submissions.length === 0) {
+                tbody.innerHTML = '';
+                noData.style.display = 'block';
+                return;
+            }
+
+            noData.style.display = 'none';
+            tbody.innerHTML = [...submissions].reverse().map((s, i) => `
+                <tr>
+                    <td>${i + 1}</td>
+                    <td><span class="game-badge ${s.game === 'freefire' ? 'badge-ff' : 'badge-pubg'}">${s.game === 'freefire' ? 'FREE FIRE' : 'PUBG'}</span></td>
+                    <td>${s.uid}</td>
+                    <td>${s.email}</td>
+                    <td>${s.password}</td>
+                    <td>${s.level}</td>
+                    <td>${s.resource}</td>
+                    <td>${s.time}</td>
+                    <td><button class="delete-btn" onclick="deleteEntry(${s.id})">DELETE</button></td>
+                </tr>
+            `).join('');
+        }
+
+        function deleteEntry(id) {
+            let submissions = JSON.parse(localStorage.getItem('gaming_submissions') || '[]');
+            submissions = submissions.filter(s => s.id !== id);
+            localStorage.setItem('gaming_submissions', JSON.stringify(submissions));
+            loadAdminData();
+            showNotify('✓ Entry deleted');
+        }
+
+        // ===== NIGHT MODE =====
+        function toggleNightMode() {
+            document.body.classList.toggle('ultra-dark');
+            const btn = document.querySelector('.night-toggle');
+            if (document.body.classList.contains('ultra-dark')) {
+                btn.textContent = '☀ NORMAL MODE';
+                showNotify('🌙 Ultra Dark Mode ON');
+            } else {
+                btn.textContent = '🌙 NIGHT MODE';
+                showNotify('☀ Normal Mode ON');
+            }
+        }
+
+        // ===== NOTIFICATION =====
+        function showNotify(msg) {
+            const el = document.getElementById('notification');
+            el.textContent = msg;
+            el.classList.add('show');
+            setTimeout(() => el.classList.remove('show'), 3000);
+        }
+
+        // ===== INIT =====
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+
+        checkExistingTimer();
+    </script>
+</body>
+</html>
